@@ -58,10 +58,10 @@ int main(int argc, char **argv)
 
         if ((fabsl(S - acosl(-1) / 4) < 1e-15) && (prod != 0))
         {
+            std::cout << fabsl(S - acosl(-1) / 4) << std::endl;
             std::cout << eq_str << std::endl;
-            break;
+            // break;
         }
-        std::cout << fabsl(S - acosl(-1) / 4) << std::endl;
     }
 
     return 0;
