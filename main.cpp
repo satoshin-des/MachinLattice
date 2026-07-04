@@ -1,5 +1,7 @@
+#include <cstdlib>
 #include <iostream>
 #include <vector>
+#include <string>
 
 #include <NTL/vec_ZZ.h>
 #include <NTL/mat_ZZ.h>
@@ -10,22 +12,57 @@
 
 int main(int argc, char **argv)
 {
-    const int N = argc - 1;
+    long i;
+    const int N = 2;
     NTL::mat_ZZ B;
     NTL::vec_ZZ t;
     std::vector<NTL::ZZ> a(N);
+    NTL::vec_ZZ p;
+    long double S;
+    std::string eq_str;
+    NTL::ZZ prod;
 
-    for (long i = 0; i < N; ++i)
+    srand((unsigned int)time(nullptr));
+
+    for (;;)
     {
-        a[i] = NTL::to_ZZ(argv[i + 1]);
+        for (i = 0; i < N; ++i)
+        {
+            a[i] = NTL::to_ZZ(rand() % 1000 + 1);
+        }
+
+        B = makeLattice(a, PARAM_C);
+        t = makeTarget(a, PARAM_C);
+
+        NTL::LLL_XD(B);
+
+        p = babai(B, t);
+
+        eq_str = "";
+        S = 0;
+        prod = 1;
+        for (i = 0; i < N; ++i)
+        {
+            prod *= p[i];
+
+            if (p[i] < 0)
+            {
+                eq_str += std::to_string(NTL::to_int(p[i])) + " * atan(1 / " + std::to_string(NTL::to_int(a[i])) + ")";
+            }
+            else if (p[i] > 0)
+            {
+                eq_str += "+" + std::to_string(NTL::to_int(p[i])) + " * atan(1 / " + std::to_string(NTL::to_int(a[i])) + ")";
+            }
+            S += static_cast<long double>(NTL::to_double(p[i])) * atanl(1.0L / static_cast<long double>(NTL::to_double(a[i])));
+        }
+
+        if ((fabsl(S - acosl(-1) / 4) < 1e-15) && (prod != 0))
+        {
+            std::cout << eq_str << std::endl;
+            break;
+        }
+        std::cout << fabsl(S - acosl(-1) / 4) << std::endl;
     }
-
-    B = makeLattice(a, PARAM_C);
-    t = makeTarget(a, PARAM_C);
-
-    NTL::LLL_XD(B);
-
-    std::cout << babai(B, t) << std::endl;
 
     return 0;
 }

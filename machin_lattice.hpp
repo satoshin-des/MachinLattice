@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <vector>
+#include <numbers>
 
 #include <NTL/ZZ.h>
 #include <NTL/RR.h>
@@ -72,7 +73,7 @@ NTL::vec_ZZ makeTarget(const std::vector<NTL::ZZ> &a, const long c)
     NTL::vec_ZZ t;
 
     t.SetLength(n + 1);
-    t[n] = roundl(powl(10, c) * M_PI_4);
+    t[n] = roundl(powl(10, c) * acosl(-1) * 0.25L);
 
     return t;
 }
